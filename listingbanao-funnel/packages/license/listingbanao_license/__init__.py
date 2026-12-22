@@ -1,0 +1,1 @@
+"""ListingBanao license client."""

@@ -1,0 +1,36 @@
+vertical: ethnic_wear
+display_name: "Women's Ethnic Wear"
+
+subcategories:
+  - Saree
+  - Kurti
+  - Dupatta
+  - Lehenga
+  - Salwar Suit
+  - Other
+
+categories:
+  - "Women > Ethnic Wear > Sarees"
+  - "Women > Ethnic Wear > Kurtis & Kurtas"
+  - "Women > Ethnic Wear > Dupattas & Shawls"
+  - "Women > Ethnic Wear > Lehengas"
+  - "Women > Ethnic Wear > Salwar Suits"
+  - "Women > Ethnic Wear > Other"
+
+attributes:
+  - color
+  - fabric
+  - occasion
+  - work
+  - length
+  - pattern
+  - sleeve_type
+  - neckline
+
+amazon_feed_types:
+  Saree: saree
+  Kurti: kurta
+  Dupatta: dupatta
+  Lehenga: lehenga
+  "Salwar Suit": salwar_suit_set
+  Other: ethnic_wear
