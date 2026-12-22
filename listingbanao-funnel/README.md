@@ -1,6 +1,8 @@
 # ListingBanao Funnel
 
-Automated **sell → pay → license → download** funnel for [ListingBanao](../listingbanao) (sibling folder under `listingbanao-suite/`).
+Sell → pay → license → download flow for [ListingBanao](../listingbanao).
+
+Sellers buy a one-time license on the marketing site, receive a license key, activate one PC in the desktop launcher, and then use the listing app to turn ethnic-wear photos into Amazon India / Meesho CSVs.
 
 | Piece | Path | Role |
 |-------|------|------|
@@ -10,60 +12,56 @@ Automated **sell → pay → license → download** funnel for [ListingBanao](..
 | Shared license client | `packages/license` | Machine ID + API calls |
 | Docs | `docs` | Install + Amazon CSV import (Hindi/English) |
 
+Step-by-step local run instructions for the whole suite are in the [root README](../README.md).
+
 ## Quick start (local dev)
 
 ### 1. API
 
 ```powershell
-cd C:\Users\LENOVO\Projects\listingbanao-suite\listingbanao-funnel\services\api
+cd listingbanao-funnel\services\api
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-# Fill Razorpay test keys + JWT secret
 uvicorn app.main:app --reload --port 8080
 ```
+
+`MOCK_PAYMENTS=true` in `.env.example` skips Razorpay and issues a license after checkout. The license key is printed in this terminal when `RESEND_API_KEY` is empty.
 
 ### 2. Marketing site
 
 ```powershell
-cd C:\Users\LENOVO\Projects\listingbanao-suite\listingbanao-funnel\marketing\site
+cd listingbanao-funnel\marketing\site
 npm install
 Copy-Item .env.local.example .env.local
-# NEXT_PUBLIC_API_URL=http://localhost:8080
-# NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_...
 npm run dev
 ```
 
 Open http://localhost:3000
 
-### 3. Desktop (license gate → ListingBanao)
+### 3. Desktop launcher
+
+Install ListingBanao dependencies plus the desktop requirements in the listing-app virtualenv (the launcher starts Streamlit with that same Python). Set `LISTINGBANAO_APP_DIR` in `apps/desktop/.env` to the `listingbanao` folder, keep the API running, then:
 
 ```powershell
-cd C:\Users\LENOVO\Projects\listingbanao-suite\listingbanao-funnel\apps\desktop
-pip install -e ..\..\packages\license
-pip install -r requirements.txt
-python -m listingbanao_desktop
+cd listingbanao-funnel\apps\desktop
+..\..\..\listingbanao\.venv\Scripts\pip install -r requirements.txt
+..\..\..\listingbanao\.venv\Scripts\python -m listingbanao_desktop
 ```
-
-Set `LISTINGBANAO_APP_DIR=C:\Users\LENOVO\Projects\listingbanao-suite\listingbanao` in `.env`.
 
 ## Funnel flow
 
-1. Customer buys on marketing site → Razorpay Checkout  
-2. `POST /api/verify-payment` + webhook `payment.captured`  
-3. API creates license key → fulfillment email (console or Resend)  
-4. Customer downloads installer via signed `/download?token=...`  
-5. Desktop app activates one machine → launches ListingBanao Streamlit  
+1. Customer buys on the marketing site → Razorpay Checkout (or mock payment in local dev)
+2. `POST /api/verify-payment` + webhook `payment.captured`
+3. API creates a license key → fulfillment email (console or Resend)
+4. Customer downloads the installer via signed `/download?token=...`
+5. Desktop app activates one machine → launches ListingBanao Streamlit
 
-See [FUNNEL.md](./FUNNEL.md) for pricing tiers and production checklist.
+See [FUNNEL.md](./FUNNEL.md) for pricing tiers and the production checklist.
 
 ## Deploy (later)
 
-- **Site:** Vercel → root `marketing/site`  
-- **API:** Railway / Render → `services/api`, set `DATABASE_URL` or use bundled SQLite volume  
+- **Site:** Vercel → root `marketing/site`
+- **API:** Railway / Render → `services/api`, set `DATABASE_URL` or use bundled SQLite volume
 - **Releases:** GitHub Releases for `ListingBanao-Setup.exe` URL in `.env` `INSTALLER_DOWNLOAD_URL`
-
-## Related project
-
-Product UI and listing pipeline live in **`../listingbanao`** — this repo only handles monetization and delivery.
